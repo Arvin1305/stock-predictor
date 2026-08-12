@@ -1,0 +1,12 @@
+# Virtual environment
+venv/
+.venv/
+
+# Environment variables & secrets (NEVER push these!)
+.env
+.streamlit/secrets.toml
+
+# Python cache & data exports
+__pycache__/
+*.pyc
+*.csv
