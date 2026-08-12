@@ -87,16 +87,19 @@ else:
 # Data Pipeline & Model Training
 @st.cache_data(ttl=3600)
 def load_and_predict(ticker, threshold):
-    df = yf.download(ticker, start="2019-01-01")
+    # Use Ticker object history instead of yf.download
+    tk = yf.Ticker(ticker)
+    df = tk.history(period="5y", interval="1d")
     
-    if df.empty:
+    if df.empty or len(df) < 100:
         return None, None, None
         
     if isinstance(df.columns, pd.MultiIndex):
         df.columns = df.columns.get_level_values(0)
-    df = df.astype(float)
+    
+    df = df[['Open', 'High', 'Low', 'Close', 'Volume']].astype(float)
 
-    # Relative Indicators (Stationary features)
+    # Relative Feature Indicators
     df['Daily_Return'] = df['Close'].pct_change()
     df['Return_Lag1'] = df['Daily_Return'].shift(1)
     df['Return_Lag2'] = df['Daily_Return'].shift(2)
@@ -120,7 +123,7 @@ def load_and_predict(ticker, threshold):
     X = clean_df[feature_cols]
     y = clean_df['Target_Direction']
 
-    # Train XGBoost Model
+    # Train Model
     model = XGBClassifier(n_estimators=150, learning_rate=0.03, max_depth=2, random_state=42)
     model.fit(X, y)
 
