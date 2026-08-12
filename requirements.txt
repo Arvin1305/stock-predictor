@@ -6,3 +6,4 @@ xgboost
 plotly
 requests
 python-dotenv
+scikit-learn
